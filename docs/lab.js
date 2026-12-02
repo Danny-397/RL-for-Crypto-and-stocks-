@@ -358,7 +358,7 @@
 
     function params() {
       const n = parseInt($("pc-n").value, 10);
-      const src = $("pc-source").value;
+      const src = $("pc-source").value || (difficulty() === "synthetic" ? "crypto" : "SPY");
       const p = { difficulty: difficulty(), n_charts: n, seed: quiz ? quiz.params.seed : 0 };
       if (p.difficulty === "synthetic") p.market = src;
       else p.ticker = src;
@@ -618,9 +618,10 @@
 
     function config() {
       const cfg = { market: market(), mode: mode() };
-      if (mode() === "historical") cfg.ticker = $("hm-source").value;
+      // The options load from the API; a click before a cold backend answers would send "".
+      if (mode() === "historical") cfg.ticker = $("hm-source").value || (market() === "crypto" ? "BTC-USD" : "SPY");
       else {
-        cfg.regime = $("hm-source").value;
+        cfg.regime = $("hm-source").value || "momentum";
         cfg.seed = Math.floor(Math.random() * 100000);
         cfg.n_steps = 900;
       }
@@ -834,7 +835,7 @@
       };
       if (mode === "historical") cfg.ticker = (el.ticker.value || "AAPL").trim().toUpperCase();
       else {
-        cfg.regime = el.regime.value;
+        cfg.regime = el.regime.value || "random_walk";
         cfg.seed = Number(el.seed.value) || 0;
       }
       return cfg;
@@ -1920,9 +1921,9 @@
 
     function config() {
       const cfg = { market: market(), mode: mode() };
-      if (mode() === "historical") cfg.ticker = $("wf-source").value;
+      if (mode() === "historical") cfg.ticker = $("wf-source").value || (market() === "crypto" ? "BTC-USD" : "SPY");
       else {
-        cfg.regime = $("wf-source").value;
+        cfg.regime = $("wf-source").value || "momentum";
         cfg.seed = 3;
         // Folds need history: a 650-bar default would leave blocks too short to
         // step through once the feature warm-up is taken off the front.
