@@ -35,16 +35,6 @@
   // what Render's "Service Suspended" page does. Say that in words a visitor
   // understands instead of the browser's "Failed to fetch".
   const OFFLINE = "the lab's backend is offline right now";
-  // Render suspends free backends when the month's shared free hours run out, and
-  // resumes them on the 1st. Only shown while the backend can't be reached.
-  function pausedUntil() {
-    const now = new Date()
-    if (now.getDate() === 1) return 'This month’s free hosting hours ran out; it comes back on its own later today.'
-    const first = new Date(now.getFullYear(), now.getMonth() + 1, 1)
-    return 'This month’s free hosting hours have run out; it comes back on its own on ' +
-      first.toLocaleDateString('en-US', { month: 'long', day: 'numeric' }) + '.'
-  }
-
   // A request that fails only after a long wait reached a running server that
   // dropped it (the free plan cuts requests off at about 30 s): not "offline".
   const DROPPED =
