@@ -1,9 +1,9 @@
 {
- "generated": "2026-12-05",
+ "generated": "2026-12-13",
  "archive": {
   "first": "2026-11-06",
-  "last": "2026-12-04",
-  "days": 19,
+  "last": "2026-12-12",
+  "days": 20,
   "source": "Danny-397/Tradeski data/options-archive (SPY)"
  },
  "vix_to_atm_assumed": 0.875,
@@ -169,10 +169,10 @@
     "trading_days": 19,
     "spot": 728.32,
     "atm_iv": 0.198,
-    "vix": 23.81,
-    "model_iv": 0.2083,
-    "ratio_to_vix": 0.8317,
-    "model_price_error_median": 0.107
+    "vix": 23.76,
+    "model_iv": 0.2079,
+    "ratio_to_vix": 0.8334,
+    "model_price_error_median": 0.1042
    },
    {
     "date": "2026-12-01",
@@ -180,10 +180,10 @@
     "trading_days": 21,
     "spot": 739.05,
     "atm_iv": 0.157,
-    "vix": 19.26,
-    "model_iv": 0.1685,
-    "ratio_to_vix": 0.8154,
-    "model_price_error_median": 0.0725
+    "vix": 19.08,
+    "model_iv": 0.167,
+    "ratio_to_vix": 0.823,
+    "model_price_error_median": 0.0625
    },
    {
     "date": "2026-12-02",
@@ -191,10 +191,10 @@
     "trading_days": 20,
     "spot": 738.39,
     "atm_iv": 0.1547,
-    "vix": 18.38,
-    "model_iv": 0.1608,
-    "ratio_to_vix": 0.8417,
-    "model_price_error_median": 0.0404
+    "vix": 18.21,
+    "model_iv": 0.1593,
+    "ratio_to_vix": 0.8496,
+    "model_price_error_median": 0.0308
    },
    {
     "date": "2026-12-03",
@@ -217,9 +217,16 @@
     "model_iv": 0.1896,
     "ratio_to_vix": 0.8087,
     "model_price_error_median": 0.0708
+   },
+   {
+    "date": "2026-12-12",
+    "expiry": "2027-01-15",
+    "trading_days": 23,
+    "spot": 705.29,
+    "atm_iv": 0.2179
    }
   ],
-  "ratio_median": 0.8417
+  "ratio_median": 0.8443
  },
  "part_b": {
   "n": 5087,

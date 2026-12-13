@@ -843,9 +843,9 @@ model does.
 `python tools/hedging_quotes.py run`
 
 <!-- BEGIN GENERATED: hedging-quotes -->
-*Archive: 19 trading days, 2026-11-06 to 2026-12-04 (updated 2026-12-05).*
+*Archive: 20 trading days, 2026-11-06 to 2026-12-12 (updated 2026-12-13).*
 
-**A. The volatility assumption.** At-the-money implied volatility of the SPY expiry nearest one month, from real mid quotes, is a median **0.842× the VIX** (range 0.790–0.953 over 19 days); Part 2 assumes 0.875×.
+**A. The volatility assumption.** At-the-money implied volatility of the SPY expiry nearest one month, from real mid quotes, is a median **0.844× the VIX** (range 0.790–0.953 over 19 days); Part 2 assumes 0.875×.
 
 **B. One-day hedging error on real quotes** (RMS, % of notional; 5,087 near-the-money contract-days over 16 day pairs):
 
