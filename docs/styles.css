@@ -398,6 +398,7 @@ code { font-family: var(--font-mono); font-size: 0.88em; }
   border: 2px solid var(--border-2); border-top-color: var(--accent);
   animation: spin 0.7s linear infinite; vertical-align: middle;
 }
+.spinner[hidden] { display: none; }
 @keyframes spin { to { transform: rotate(360deg); } }
 .live-signal { font-size: 19px; font-weight: 500; color: var(--muted); margin: 6px 0 4px; min-height: 26px; }
 .sig-long { color: var(--pos); font-weight: 600; }
