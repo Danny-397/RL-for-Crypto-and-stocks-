@@ -843,17 +843,17 @@ model does.
 `python tools/hedging_quotes.py run`
 
 <!-- BEGIN GENERATED: hedging-quotes -->
-*Archive: 20 trading days, 2026-11-06 to 2026-12-12 (updated 2026-12-13).*
+*Archive: 23 trading days, 2026-11-06 to 2026-12-18 (updated 2026-12-19).*
 
-**A. The volatility assumption.** At-the-money implied volatility of the SPY expiry nearest one month, from real mid quotes, is a median **0.844× the VIX** (range 0.790–0.953 over 19 days); Part 2 assumes 0.875×.
+**A. The volatility assumption.** At-the-money implied volatility of the SPY expiry nearest one month, from real mid quotes, is a median **0.847× the VIX** (range 0.790–0.978 over 22 days); Part 2 assumes 0.875×.
 
-**B. One-day hedging error on real quotes** (RMS, % of notional; 5,087 near-the-money contract-days over 16 day pairs):
+**B. One-day hedging error on real quotes** (RMS, % of notional; 5,479 near-the-money contract-days over 18 day pairs):
 
 | Hedge | RMS error |
 |---|---:|
-| None | 0.561 |
-| Black-Scholes delta (at the option's own implied vol.) | 0.203 |
-| RL agent, zero-cost policies (median of 10; range 0.194–0.238) | 0.209 |
+| None | 0.665 |
+| Black-Scholes delta (at the option's own implied vol.) | 0.214 |
+| RL agent, zero-cost policies (median of 10; range 0.210–0.240) | 0.221 |
 
 **C. Full one-month episodes on real quotes:** none yet. An episode needs one contract quoted on each of its last 22 trading days, and the archive keeps each week's last expiry that far out only from Danny-397/Tradeski#55 on. The first episode completes 21 trading days after that change takes effect (the 2026-12-18 expiry if it is in place by 2026-11-17). A weekly workflow re-runs this section as episodes complete.
 <!-- END GENERATED: hedging-quotes -->

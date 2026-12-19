@@ -1,9 +1,9 @@
 {
- "generated": "2026-12-13",
+ "generated": "2026-12-19",
  "archive": {
   "first": "2026-11-06",
-  "last": "2026-12-12",
-  "days": 20,
+  "last": "2026-12-18",
+  "days": 23,
   "source": "Danny-397/Tradeski data/options-archive (SPY)"
  },
  "vix_to_atm_assumed": 0.875,
@@ -224,12 +224,45 @@
     "trading_days": 23,
     "spot": 705.29,
     "atm_iv": 0.2179
+   },
+   {
+    "date": "2026-12-16",
+    "expiry": "2027-01-15",
+    "trading_days": 20,
+    "spot": 696.15,
+    "atm_iv": 0.21,
+    "vix": 23.77,
+    "model_iv": 0.208,
+    "ratio_to_vix": 0.8836,
+    "model_price_error_median": -0.0005
+   },
+   {
+    "date": "2026-12-17",
+    "expiry": "2027-01-15",
+    "trading_days": 19,
+    "spot": 719.14,
+    "atm_iv": 0.1703,
+    "vix": 20.38,
+    "model_iv": 0.1783,
+    "ratio_to_vix": 0.8357,
+    "model_price_error_median": 0.0569
+   },
+   {
+    "date": "2026-12-18",
+    "expiry": "2027-01-22",
+    "trading_days": 22,
+    "spot": 727.39,
+    "atm_iv": 0.17,
+    "vix": 17.39,
+    "model_iv": 0.1522,
+    "ratio_to_vix": 0.9775,
+    "model_price_error_median": -0.1035
    }
   ],
-  "ratio_median": 0.8443
+  "ratio_median": 0.847
  },
  "part_b": {
-  "n": 5087,
+  "n": 5479,
   "day_pairs": [
    "2026-11-06",
    "2026-11-09",
@@ -246,25 +279,27 @@
    "2026-11-26",
    "2026-12-01",
    "2026-12-02",
-   "2026-12-03"
+   "2026-12-03",
+   "2026-12-16",
+   "2026-12-17"
   ],
   "rms": {
-   "none": 0.5609,
-   "delta": 0.2028,
-   "agent_s0": 0.2079,
-   "agent_s1": 0.2131,
-   "agent_s2": 0.211,
-   "agent_s3": 0.2061,
-   "agent_s4": 0.2266,
-   "agent_s5": 0.2016,
-   "agent_s6": 0.2146,
-   "agent_s7": 0.2003,
-   "agent_s8": 0.2381,
-   "agent_s9": 0.1941
+   "none": 0.6654,
+   "delta": 0.2143,
+   "agent_s0": 0.2212,
+   "agent_s1": 0.2217,
+   "agent_s2": 0.2208,
+   "agent_s3": 0.2193,
+   "agent_s4": 0.229,
+   "agent_s5": 0.2148,
+   "agent_s6": 0.2217,
+   "agent_s7": 0.2151,
+   "agent_s8": 0.2398,
+   "agent_s9": 0.2099
   },
-  "agent_rms_median": 0.2094,
-  "agent_vs_delta": 1.0328,
-  "agent_hedge_gap_to_delta": 0.0349
+  "agent_rms_median": 0.221,
+  "agent_vs_delta": 1.031,
+  "agent_hedge_gap_to_delta": 0.0358
  },
  "part_c": {
   "n": 0,
