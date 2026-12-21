@@ -772,4 +772,4 @@ def api_experiment_attribution(experiment_id: str):
 
 
 if __name__ == "__main__":
-    app.run(host="0.0.0.0", port=int(os.environ.get("PORT", 8000)), debug=True)
+    app.run(host="127.0.0.1", port=int(os.environ.get("PORT", 8000)), debug=True)  # debugger runs code: keep it off the network
