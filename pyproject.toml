@@ -1,5 +1,5 @@
 [build-system]
-requires = ["setuptools>=61.0", "wheel"]
+requires = ["setuptools>=77.0", "wheel"]
 build-backend = "setuptools.build_meta"
 
 [project]
@@ -8,7 +8,7 @@ version = "2.3.0"
 description = "Generalization and evaluation rigor in deep RL: a from-scratch PPO study on stocks, crypto and option hedging."
 readme = "README.md"
 requires-python = ">=3.9"
-license = { text = "MIT" }
+license = "MIT"
 authors = [{ name = "Danny Lichtenberger" }]
 keywords = ["reinforcement-learning", "ppo", "trading", "quant", "crypto", "stocks"]
 dependencies = [
