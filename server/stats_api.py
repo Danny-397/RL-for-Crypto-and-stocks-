@@ -42,7 +42,7 @@ from typing import Dict, List, Optional, Sequence
 
 import numpy as np
 
-from rl_trader.evaluation.statistics import bootstrap_ci, paired_permutation_test
+from rl_trader.evaluation.statistics import _chunks, bootstrap_ci, paired_permutation_test
 
 # Bounds keep a public endpoint from becoming a CPU sink; both sit far above the
 # values these estimators need to be stable.
@@ -238,8 +238,10 @@ def bootstrap_distribution(
     if len(data) < 2:
         return {"counts": [], "edges": [], "n_boot": 0}
     rng = np.random.default_rng(seed)
-    idx = rng.integers(0, len(data), size=(n_boot, len(data)))
-    means = data[idx].mean(axis=1)
+    means = np.concatenate([
+        data[rng.integers(0, len(data), size=(size, len(data)))].mean(axis=1)
+        for size in _chunks(n_boot, len(data))
+    ])
     counts, edges = np.histogram(means, bins=max(5, min(80, int(bins))))
     return {
         "counts": [int(c) for c in counts],

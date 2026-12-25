@@ -17,6 +17,13 @@
   const API = (window.RL_API || "").replace(/\/+$/, "");
   const $ = (id) => document.getElementById(id);
 
+  // For any text that goes into innerHTML and did not come from this file.
+  function escapeHtml(str) {
+    const d = document.createElement("div");
+    d.textContent = str;
+    return d.innerHTML;
+  }
+
   /* ── formatting ─────────────────────────────────────────── */
   const fmt = {
     pct: (v, d = 2) => (v >= 0 ? "+" : "") + (v * 100).toFixed(d) + "%",
@@ -924,7 +931,7 @@
 
       const rows = [
         ["Experiment", body.id],
-        ["Source", `${tag} ${meta_.ticker || meta_.label || ""}`],
+        ["Source", `${tag} ${escapeHtml(meta_.ticker || meta_.label || "")}`],
         ["Bars", meta_.bars],
         ["Dataset hash", meta_.dataset_hash],
         ["Policy", `${p.name || "—"} · ${p.sha256 || "—"}`],
@@ -1196,7 +1203,7 @@
           (body.value_note ? '<div class="caveat">' + body.value_note + "</div>" : "");
       } catch (err) {
         el("xr-features").innerHTML =
-          '<div class="lab-error">Could not load the observation: ' + err.message + "</div>";
+          '<div class="lab-error">Could not load the observation: ' + escapeHtml(err.message) + "</div>";
       }
     }
 
@@ -1843,7 +1850,7 @@
                   body.n_perm.toLocaleString("en-US") + " permutations · paired by ticker", false);
       } catch (err) {
         $("sd-paper").innerHTML =
-          '<div class="lab-error">Could not run the published test: ' + err.message + "</div>";
+          '<div class="lab-error">Could not run the published test: ' + escapeHtml(err.message) + "</div>";
         setStatus($("sd-paper-status"), "", false);
       }
     }
@@ -2003,7 +2010,7 @@
       $("wf-receipt").innerHTML = [
         ["Experiment", body.id],
         ["Data", m.synthetic ? `synthetic · ${m.regime} · seed ${m.seed}`
-                             : `${m.ticker} · ${m.provider}`],
+                             : `${escapeHtml(m.ticker)} · ${m.provider}`],
         ["Dataset hash", m.dataset_hash],
         ["Rows after feature warm-up", String(res.n_rows)],
         ["Scheme", `${res.scheme} · first training window ${Math.round(res.train_min_frac * 100)}%`],
@@ -2608,7 +2615,7 @@
     function configLine(row) {
       const c = row.config || {};
       const bits = [c.market];
-      if (c.mode === "historical") bits.push(c.ticker);
+      if (c.mode === "historical") bits.push(escapeHtml(c.ticker));  // typed by any visitor
       else bits.push(c.regime || "synthetic", "seed " + c.seed);
       bits.push(fmt.money(c.initial_balance));
       bits.push(Math.round((c.transaction_cost || 0) * 10000) + " bps");
@@ -2620,11 +2627,11 @@
     function finding(row) {
       if (row.status === "error") {
         return '<span class="neg">failed</span><small>' +
-               (row.error || "").slice(0, 40) + "</small>";
+               escapeHtml((row.error || "").slice(0, 40)) + "</small>";
       }
       if (row.status !== "done") {
         return '<span class="muted-val">' + Math.round((row.progress || 0) * 100) +
-               "%</span><small>" + (row.stage || row.status) + "</small>";
+               "%</span><small>" + escapeHtml(row.stage || row.status) + "</small>";
       }
       const r = row._result;
       if (!r) return '<span class="muted-val">—</span><small>open to load</small>';
@@ -2694,12 +2701,6 @@
              "</span>" +
              '<p>' + escapeHtml(outcome.verdict) + "</p>" +
              '<p class="xr-hint">' + escapeHtml(outcome.rule) + "</p></div>";
-    }
-
-    function escapeHtml(str) {
-      const d = document.createElement("div");
-      d.textContent = str;
-      return d.innerHTML;
     }
 
     async function refresh() {
@@ -2773,7 +2774,7 @@
           "an identical environment and reproduces these numbers.</div>";
       } catch (err) {
         $("nb-detail").innerHTML =
-          '<div class="lab-error">Could not load ' + id + ": " + err.message + "</div>";
+          '<div class="lab-error">Could not load ' + id + ": " + escapeHtml(err.message) + "</div>";
       }
     }
 

@@ -39,6 +39,18 @@ class Estimate:
         return f"{self.mean:+.4f} (95% CI [{self.low:+.4f}, {self.high:+.4f}], n={self.n})"
 
 
+def _chunks(n_draws: int, n: int, max_cells: int = 1_000_000):
+    """Split ``n_draws`` resamples of ``n`` values into blocks of bounded memory.
+
+    Drawn in one block, 100,000 permutations of 1,000 values took 1.6 GB: a
+    single request could take down the 512 MB server. The blocks consume the
+    generator in the same order, so results are identical to one draw.
+    """
+    step = max(1, max_cells // max(1, n))
+    for start in range(0, n_draws, step):
+        yield min(step, n_draws - start)
+
+
 def bootstrap_ci(
     samples: Sequence[float],
     confidence: float = 0.95,
@@ -60,8 +72,8 @@ def bootstrap_ci(
         return Estimate(point, point, point, 1)
 
     rng = np.random.default_rng(seed)
-    idx = rng.integers(0, n, size=(n_boot, n))
-    boot = np.array([statistic(data[i]) for i in idx])
+    boot = np.array([statistic(data[i]) for size in _chunks(n_boot, n)
+                     for i in rng.integers(0, n, size=(size, n))])
     alpha = (1.0 - confidence) / 2.0
     low, high = np.quantile(boot, [alpha, 1.0 - alpha])
     return Estimate(point, float(low), float(high), n)
@@ -91,8 +103,10 @@ def paired_permutation_test(
         return observed, float("nan")
 
     rng = np.random.default_rng(seed)
-    signs = rng.choice([-1.0, 1.0], size=(n_perm, n))
-    null = (signs * diff).mean(axis=1)
+    null = np.concatenate([
+        (rng.choice([-1.0, 1.0], size=(size, n)) * diff).mean(axis=1)
+        for size in _chunks(n_perm, n)
+    ])
     # +1 in numerator/denominator: the observed assignment is itself one valid
     # permutation, which keeps the p-value from ever being exactly zero.
     p = (np.sum(np.abs(null) >= abs(observed)) + 1) / (n_perm + 1)

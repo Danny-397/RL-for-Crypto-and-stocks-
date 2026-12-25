@@ -15,6 +15,7 @@ gymnasium>=0.29
 # --- API server deps ---------------------------------------------------------
 flask>=3.0
 flask-cors>=4.0
+flask-limiter>=4.1
 gunicorn>=21.0
 yfinance>=1.4
 curl_cffi>=0.6

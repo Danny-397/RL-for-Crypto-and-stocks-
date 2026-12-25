@@ -20,6 +20,7 @@ learns why instead of assuming the control is broken.
 from __future__ import annotations
 
 import hashlib
+import re
 import time
 from typing import Any, Dict, List, Optional, Tuple
 
@@ -59,6 +60,18 @@ def _num(value, default: float, lo: float, hi: float) -> float:
         return float(min(hi, max(lo, float(value))))
     except (TypeError, ValueError):
         return default
+
+
+_TICKER_RE = re.compile(r"[A-Z0-9.^=\-]{1,15}")
+
+
+def clean_ticker(raw: Any) -> str:
+    """A ticker symbol, or ValueError. Tickers are shown to other visitors in the
+    shared notebook and sent to the price provider, so nothing else gets through."""
+    ticker = str(raw or "").upper().strip()
+    if not _TICKER_RE.fullmatch(ticker):
+        raise ValueError("ticker must be 1-15 letters, digits or . - ^ =")
+    return ticker
 
 
 def parse_config(payload: Dict[str, Any], available_markets: List[str]) -> Dict[str, Any]:
@@ -105,9 +118,9 @@ def parse_config(payload: Dict[str, Any], available_markets: List[str]) -> Dict[
         ),
     }
     if mode == "historical":
-        cfg["ticker"] = str(payload.get("ticker", "")).upper().strip()
-        if not cfg["ticker"]:
+        if not str(payload.get("ticker") or "").strip():
             raise ValueError("historical mode requires a ticker")
+        cfg["ticker"] = clean_ticker(payload["ticker"])
     else:
         regime = str(payload.get("regime", "random_walk")).lower()
         known = {r["key"] for r in regimes.list_regimes()}

@@ -31,6 +31,7 @@ def offline(monkeypatch):
     """Serve a deterministic local frame instead of calling Yahoo."""
     df = generate_synthetic_ohlcv(n_steps=420, seed=11)
 
+    server_app.limiter.reset()  # the whole file is one "visitor"
     monkeypatch.setattr(server_app, "_fetch_ohlcv", lambda ticker, attempts=3: (df.copy(), None))
     monkeypatch.setattr(server_app, "_market_index", lambda market: df.copy())
     return df

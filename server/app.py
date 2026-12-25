@@ -59,6 +59,8 @@ import time
 import numpy as np
 from flask import Flask, jsonify, request
 from flask_cors import CORS
+from flask_limiter import Limiter
+from flask_limiter.util import get_remote_address
 from werkzeug.middleware.proxy_fix import ProxyFix
 
 # Make the repo's `rl_trader` package importable without installing it (and
@@ -96,7 +98,27 @@ API_VERSION = "0.2.0"
 
 app = Flask(__name__)
 app.wsgi_app = ProxyFix(app.wsgi_app, x_for=1, x_proto=1)
+app.config["MAX_CONTENT_LENGTH"] = 1024 * 1024  # requests are small configs; refuse huge bodies unread
 CORS(app)  # public, read-only API — allow any origin
+
+
+def _client_ip() -> str:
+    """The visitor's address. Render serves through Cloudflare, which overwrites any
+    CF-Connecting-IP a client sends; locally it is absent and the socket address is used."""
+    return request.headers.get("CF-Connecting-IP") or get_remote_address()
+
+
+# Generous for a person (the lab polls a running experiment), tight for a script.
+# In-process storage is right because gunicorn runs a single worker (render.yaml).
+limiter = Limiter(key_func=_client_ip, app=app, default_limits=["400 per minute"],
+                  storage_uri="memory://")
+HEAVY_LIMIT = "40 per minute"  # endpoints that download prices or run simulations
+MAX_QUEUED = 20  # experiments waiting for a slot; each one holds a thread
+
+
+@app.errorhandler(429)
+def _rate_limited(_exc):
+    return jsonify(error="Too many requests. Wait a minute and try again."), 429
 
 _POLICIES = load_policies()
 MANAGER = ExperimentManager()
@@ -121,6 +143,8 @@ def _cached(key: str):
 
 
 def _store(key: str, value: dict) -> dict:
+    while len(_CACHE) >= 200:  # oldest first, so made-up tickers cannot fill memory
+        _CACHE.pop(next(iter(_CACHE)), None)
     _CACHE[key] = (time.time(), value)
     return value
 
@@ -224,12 +248,17 @@ def api_tickers():
 
 
 @app.get("/api/live")
+@limiter.limit(HEAVY_LIMIT)
 def api_live():
     """Run the trained agent live on recent real prices for one ticker."""
     market = request.args.get("market", "stock").lower()
     ticker = request.args.get("ticker", TICKERS.get(market, ["AAPL"])[0]).upper()
     if market not in _POLICIES:
         return jsonify(error=f"unknown/unloaded market '{market}'"), 400
+    try:
+        ticker = lab.clean_ticker(ticker)
+    except ValueError as exc:
+        return jsonify(error=str(exc)), 400
 
     cache_key = f"{market}:{ticker}"
     cached = _cached(cache_key)
@@ -390,19 +419,20 @@ def _perception_params(src) -> dict:
         "seed": int(src.get("seed", 0) or 0),
         "n_charts": int(src.get("n_charts", 12) or 12),
         "market": str(src.get("market", "stock")).lower(),
-        "ticker": (str(src.get("ticker")).upper() if src.get("ticker") else None),
+        "ticker": (lab.clean_ticker(src.get("ticker")) if src.get("ticker") else None),
     }
 
 
 @app.get("/api/perception/quiz")
+@limiter.limit(HEAVY_LIMIT)
 def api_perception_quiz():
     """Serve a balanced signal-vs-noise chart test, without its answer key."""
     args = request.args
-    params = _perception_params(
-        {k: args.get(k) for k in ("difficulty", "seed", "n_charts", "market", "ticker")
-         if args.get(k) is not None}
-    )
     try:
+        params = _perception_params(
+            {k: args.get(k) for k in ("difficulty", "seed", "n_charts", "market", "ticker")
+             if args.get(k) is not None}
+        )
         quiz = perception.build_quiz(fetch_ohlcv=_fetch_ohlcv, **params)
     except ValueError as exc:
         return jsonify(error=str(exc)), 400
@@ -412,6 +442,7 @@ def api_perception_quiz():
 
 
 @app.post("/api/perception/score")
+@limiter.limit(HEAVY_LIMIT)
 def api_perception_score():
     """Score a submission by rebuilding the same quiz and testing it exactly."""
     payload = request.get_json(silent=True) or {}
@@ -421,8 +452,8 @@ def api_perception_score():
     if len(answers) > perception.MAX_CHARTS:
         return jsonify(error=f"at most {perception.MAX_CHARTS} answers"), 400
 
-    params = _perception_params(payload.get("params") or payload)
     try:
+        params = _perception_params(payload.get("params") or payload)
         quiz = perception.build_quiz(fetch_ohlcv=_fetch_ohlcv, **params)
         return jsonify(perception.score_quiz(quiz, answers))
     except (ValueError, TypeError) as exc:
@@ -436,6 +467,7 @@ def _human_env(config):
 
 
 @app.post("/api/human/start")
+@limiter.limit(HEAVY_LIMIT)
 def api_human_start():
     """Open a session. The series stays server-side; bars are released one at a time."""
     payload = request.get_json(silent=True) or {}
@@ -506,6 +538,7 @@ def api_human_finish(session_id: str):
 
 # ── Lab: live statistics ────────────────────────────────────────────────────
 @app.post("/api/statistics")
+@limiter.limit(HEAVY_LIMIT)
 def api_statistics():
     """Recompute real statistics on demand over a real dataset.
 
@@ -587,6 +620,7 @@ def api_statistics():
 
 
 @app.post("/api/power")
+@limiter.limit(HEAVY_LIMIT)
 def api_power():
     """How many paired runs it would take to detect an effect this size.
 
@@ -619,10 +653,13 @@ def api_power():
 
 # ── Lab: experiments ────────────────────────────────────────────────────────
 @app.post("/api/experiments")
+@limiter.limit(HEAVY_LIMIT)
 def api_create_experiment():
     """Create and start an experiment. Returns its id immediately."""
     payload = request.get_json(silent=True) or {}
     kind = str(payload.get("kind", "rollout")).lower()
+    if MANAGER.stats()["by_status"].get("queued", 0) >= MAX_QUEUED:
+        return jsonify(error="The lab is busy. Try again in a minute."), 429
 
     try:
         config = lab.parse_config(payload.get("config", payload), sorted(_POLICIES))
@@ -749,6 +786,7 @@ def api_experiment_xray(experiment_id: str):
 
 
 @app.get("/api/experiments/<experiment_id>/attribution")
+@limiter.limit(HEAVY_LIMIT)
 def api_experiment_attribution(experiment_id: str):
     """Which inputs the policy is actually reading, by occlusion.
 
