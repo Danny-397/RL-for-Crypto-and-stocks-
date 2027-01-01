@@ -1,0 +1,5 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Security problem in RL-for-Crypto-and-stocks-
+    url: https://github.com/Danny-397/RL-for-Crypto-and-stocks-/blob/main/SECURITY.md
+    about: Please report these privately, not in a public issue.
