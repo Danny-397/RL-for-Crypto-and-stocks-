@@ -1,0 +1,23 @@
+name: "Results don't match or look wrong"
+description: "You couldn't reproduce a number, or something in the paper or results looks wrong."
+title: "[Results] "
+labels: ["bug"]
+body:
+  - type: input
+    id: claim
+    attributes:
+      label: "Which number or statement?"
+      placeholder: "RESULTS.md, hedging table, row 3"
+    validations:
+      required: true
+  - type: textarea
+    id: got
+    attributes:
+      label: "What did you get, or what looks wrong?"
+    validations:
+      required: true
+  - type: textarea
+    id: how
+    attributes:
+      label: "How did you run it?"
+      description: "The command, the seeds, and your Python and PyTorch versions."
