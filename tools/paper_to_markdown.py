@@ -290,6 +290,9 @@ def main() -> int:
         return 2
 
     tex = TEX.read_text(encoding="utf-8")
+    # Page-wide tables mean nothing on the web, and pandoc does not know table*:
+    # it drops the caption and the label, which also renumbers every later table.
+    tex = tex.replace("{table*}", "{table}")
     processed, stats = preprocess(tex)
     md = convert(processed)
 
