@@ -30,6 +30,7 @@ ACCENT = "#e0b354"   # gold: every training run, as in the site hero
 BENCH = "#8a96a3"    # buy & hold
 
 ROWS = [("crypto", "Crypto"), ("stock", "Stocks")]
+ROW_GAP = 1.45       # keeps a row's "buy & hold" label clear of the next heading
 
 
 def _font() -> str:
@@ -80,7 +81,7 @@ def main() -> None:
              color=MUTED, fontsize=18)
 
     # The figure: one dot per training run, held-out return, shared axis
-    ax = fig.add_axes([0.06, 0.15, 0.88, 0.36])
+    ax = fig.add_axes([0.06, 0.13, 0.88, 0.42])
     ax.set_facecolor(BG)
     vals = []
     for key, _ in ROWS:
@@ -89,7 +90,7 @@ def main() -> None:
     lo, hi = min(vals), max(vals)
     pad = (hi - lo) * 0.06
     ax.set_xlim(lo - pad, hi + pad)
-    ax.set_ylim(-0.75, len(ROWS) - 0.4)
+    ax.set_ylim(-0.75, (len(ROWS) - 1) * ROW_GAP + 0.6)
     ax.axis("off")
 
     ax.axvline(0, color=LINE, lw=1.2, ls=(0, (3, 3)), zorder=0)
@@ -97,7 +98,7 @@ def main() -> None:
 
     for i, (key, label) in enumerate(ROWS):
         d = sig[key]
-        y = len(ROWS) - 1 - i
+        y = (len(ROWS) - 1 - i) * ROW_GAP
         ax.axhline(y, color=LINE, lw=1, zorder=0)
         ax.fill_betweenx([y - 0.22, y + 0.22], d["ci_low"], d["ci_high"],
                          color=ACCENT, alpha=0.14, lw=0, zorder=1)

@@ -31,24 +31,26 @@ from rl_trader.config.training_config import crypto_config, stock_config  # noqa
 from rl_trader.envs import make_env  # noqa: E402
 from rl_trader.evaluation.baselines import evaluate_baselines  # noqa: E402
 from rl_trader.evaluation.evaluate_agent import backtest  # noqa: E402
-from rl_trader.models.ppo_agent import PPOAgent  # noqa: E402
+from server.policy import Policy  # noqa: E402
 
 ASSETS = os.path.join("docs", "assets")
 
 # Filled by fig_baselines_and_equity(); written out by dump_baselines().
 DETAIL: dict = {}
-BG = "#0e141d"
-FG = "#e7edf5"
-VOLT = "#d4ff3f"
-CYAN = "#36e0ff"
-GREY = "#8c98a8"
-RED = "#ff6b6b"
+# docs/styles.css tokens: gold is always the agent, graphite the benchmark.
+BG = "#121821"
+FG = "#e4e8ec"
+GOLD = "#e0b354"
+GREY = "#8a96a3"
+DIM = "#566270"      # the other baselines
+RED = "#e5776b"
+EDGE = "#2a3440"
 
 plt.rcParams.update({
     "figure.facecolor": BG, "axes.facecolor": BG, "savefig.facecolor": BG,
     "text.color": FG, "axes.labelcolor": FG, "xtick.color": FG, "ytick.color": FG,
-    "axes.edgecolor": "#2a323e", "grid.color": "#222a35",
-    "font.size": 11, "axes.titleweight": "bold",
+    "axes.edgecolor": EDGE, "grid.color": EDGE,
+    "axes.axisbelow": True, "font.size": 11, "axes.titleweight": "bold",
 })
 
 
@@ -75,6 +77,20 @@ def _basket(market, data_dir="data/raw"):
     return load_real_basket(data_dir, market)
 
 
+class _ServedPolicy:
+    """The committed policy the site serves, in the shape backtest() expects.
+
+    checkpoints/ is not in the repository, so a local .pt there can be a different
+    training run from the published one. server/models/*.npz always matches it.
+    """
+
+    def __init__(self, market):
+        self._policy = Policy.load(os.path.join("server", "models", f"ppo_{market}.npz"), market)
+
+    def select_action(self, obs, deterministic=True):
+        return np.array([self._policy.act(obs)], dtype=np.float32), None, None
+
+
 # --------------------------------------------------------------------------- #
 def fig_ablation():
     """Out-of-sample return: single-path vs domain-randomized (the money chart).
@@ -96,7 +112,7 @@ def fig_ablation():
     for ax, market in zip(axes, ("stock", "crypto")):
         d = data["markets"][market]
         xs = [0, 1]
-        colors = [RED, VOLT]
+        colors = [RED, GOLD]
         for x, key, c in zip(xs, ("single", "domain"), colors):
             mu = d[key]["oos_mean"] * 100
             lo, hi = (v * 100 for v in d[key]["oos_ci"])
@@ -133,7 +149,7 @@ def fig_ablation():
 
 def _agent_and_baselines(market):
     cfg = _cfg(market)
-    agent = PPOAgent.from_checkpoint(os.path.join("checkpoints", f"ppo_{market}.pt"))
+    agent = _ServedPolicy(market)
     basket = _basket(market)
     agent_runs, baseline_acc, equities = [], {}, []
     # Sharpe and drawdown are collected alongside return so RESULTS.md can be
@@ -181,8 +197,8 @@ def fig_baselines_and_equity():
     order = ["PPO agent", "buy_and_hold", "ma_crossover", "random", "flat"]
     labels = {"PPO agent": "PPO agent", "buy_and_hold": "Buy & hold",
               "ma_crossover": "MA cross", "random": "Random", "flat": "Flat"}
-    colors = {"PPO agent": CYAN, "buy_and_hold": VOLT, "ma_crossover": "#9be15d",
-              "random": RED, "flat": GREY}
+    colors = {"PPO agent": GOLD, "buy_and_hold": GREY, "ma_crossover": DIM,
+              "random": DIM, "flat": DIM}
 
     bfig, baxes = plt.subplots(1, 2, figsize=(10, 4.2))
     efig, eaxes = plt.subplots(1, 2, figsize=(10, 4.0))
@@ -202,12 +218,12 @@ def fig_baselines_and_equity():
 
         _, agent_eq, bench_eq, ticker = rep
         eax.plot(bench_eq / bench_eq[0], color=GREY, linewidth=1.8, label="Buy & hold")
-        eax.plot(np.asarray(agent_eq) / agent_eq[0], color=VOLT, linewidth=2.0, label="PPO agent")
+        eax.plot(np.asarray(agent_eq) / agent_eq[0], color=GOLD, linewidth=2.0, label="PPO agent")
         eax.set_title(f"{market.capitalize()} — {ticker} (held-out)")
         eax.set_xlabel("Trading day")
         eax.set_ylabel("Growth of $1")
         eax.grid(alpha=0.3)
-        eax.legend(facecolor=BG, edgecolor="#2a323e", labelcolor=FG, fontsize=9)
+        eax.legend(facecolor=BG, edgecolor=EDGE, labelcolor=FG, fontsize=9)
 
     bfig.suptitle("Real out-of-sample: agent vs. baselines (mean over basket)",
                   fontsize=13, color=FG)
