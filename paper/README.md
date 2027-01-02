@@ -1,7 +1,7 @@
 # Paper
 
 A short (arXiv-style) write-up of the project as a research study:
-**`rl_trader.tex`** → a ~3-page, two-column PDF.
+**`rl_trader.tex`** → a 6-page, two-column PDF.
 
 ## Compile it (zero install — recommended)
 
