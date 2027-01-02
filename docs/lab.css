@@ -1022,3 +1022,18 @@
   .rbar-name small, .rbar-val small, .sub-h, .vp-kicker, .vp-flag, .wi-ctl label,
   .wi-name small, .wi-num small, .nb-count, .nb-cfg, .badge-live, .tl-n, .pc-n { font-size: 12px; }
 }
+/* Phones: every experiment is visible in the Lab menu, one group per row. */
+@media (max-width: 640px) {
+  .lab-tabs { flex-wrap: wrap; gap: 8px 0; overflow: visible; }
+  .lab-tab-group { width: 100%; }
+  .lab-tab-group + .lab-tab-group { margin-left: 0; padding-left: 0; border-left: 0; }
+  .lab-tab-row { flex-wrap: wrap; }
+  .lab-tab { padding: 12px 8px; }
+  .lab-tab-group-label { padding: 0 8px; }
+  .seg button { white-space: normal; }
+  .ab-grid { grid-template-columns: minmax(0, 1fr); }
+  #nb-refresh { min-height: 44px; }
+  /* 16px stops iOS Safari from zooming when a field is focused. */
+  .ctl select, .ctl input[type="text"], .ctl input[type="number"], .ctl #nb-question,
+  .stat-controls select, .wi-ctl select, .live-select, .hg-controls select { font-size: 16px; }
+}
