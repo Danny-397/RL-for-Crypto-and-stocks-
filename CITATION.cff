@@ -29,8 +29,8 @@ keywords:
   - quantitative-finance
 license: MIT
 doi: 10.5281/zenodo.23843503
-version: "2.3.0"
-date-released: "2026-11-14"
+version: "2.3.1"
+date-released: "2027-01-01"
 references:
   - type: conference-paper
     title: "Deep Reinforcement Learning that Matters"
