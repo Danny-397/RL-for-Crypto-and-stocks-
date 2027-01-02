@@ -404,9 +404,16 @@ function pausedUntil() {
     if (!sel || !sel.price || !sel.actions_t) {
       ctx.clearRect(0, 0, canvas.width, canvas.height);
       ctx.fillStyle = "rgba(231,237,245,0.45)";
-      ctx.font = "15px -apple-system, BlinkMacSystemFont, Inter, Segoe UI, system-ui, sans-serif"; ctx.textAlign = "center";
-      ctx.fillText("Pick a single ticker above to watch the agent's positions play out.",
-        canvas.width / 2, canvas.height / 2);
+      // The canvas is drawn 980px wide and scaled down, so on a phone the text is
+      // drawn larger, on two lines, to come out near 14px.
+      const phone = window.innerWidth <= 560;
+      const size = phone ? Math.round(14 * canvas.width / (canvas.clientWidth || window.innerWidth - 74)) : 15;
+      const lines = phone
+        ? ["Pick a single ticker above to watch", "the agent's positions play out."]
+        : ["Pick a single ticker above to watch the agent's positions play out."];
+      ctx.font = size + "px -apple-system, BlinkMacSystemFont, Inter, Segoe UI, system-ui, sans-serif"; ctx.textAlign = "center";
+      lines.forEach((line, i) => ctx.fillText(line, canvas.width / 2,
+        canvas.height / 2 + (i - (lines.length - 1) / 2) * size * 1.4));
       if (range) range.style.display = "none";
       if (out) out.innerHTML = "";
       return;

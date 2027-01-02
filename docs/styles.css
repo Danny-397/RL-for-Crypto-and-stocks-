@@ -618,6 +618,8 @@ code { font-family: var(--font-mono); font-size: 0.88em; }
 @media (max-width: 760px) {
   .hg-charts { grid-template-columns: 1fr; }
   .hg-canvas, .hg-canvas-sm { height: 190px; }
+  /* Wide enough that the off-screen columns don't wrap into very tall rows. */
+  .hg-table:not(.hg-month-table) { min-width: 760px; }
   /* Phones: the nav scrolls sideways under the brand rather than wrapping. */
   .nav { height: auto; flex-wrap: wrap; gap: 0 12px; padding-top: 10px; padding-bottom: 0; }
   .nav-cta { margin-left: auto; padding-right: 0; }
@@ -655,6 +657,8 @@ code { font-family: var(--font-mono); font-size: 0.88em; }
   .stat-cell:nth-child(3) { padding-left: 0; }
   .foot-meta { margin-right: 0; width: 100%; }
   .live-input { min-width: 0; flex: 1 1 180px; }
+  /* The results table wraps to fit, so its numbers are on screen. */
+  .restable.ablation th, .restable.ablation td { white-space: normal; padding: 10px 6px; }
 }
 
 @media (max-width: 360px) {
