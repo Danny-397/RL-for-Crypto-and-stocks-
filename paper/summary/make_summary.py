@@ -22,7 +22,8 @@ import matplotlib.pyplot as plt  # noqa: E402
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 ASSETS = ROOT / "docs" / "assets"
-INK, MUTED, GRID, RUN = "#1d1d1f", "#6e6e73", "#e5e5ea", "#c2410c"
+# RUN is the site's gold, darkened so it stays readable on white paper.
+INK, MUTED, GRID, RUN = "#1d1d1f", "#6e6e73", "#e5e5ea", "#94680f"
 
 
 def chart(depth: dict) -> str:
